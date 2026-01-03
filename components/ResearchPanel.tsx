@@ -16,6 +16,7 @@ interface ResearchPanelProps {
     maxIterations: number;
     startTime: number | null;
     endTime: number | null;
+    lastSaveTime?: number; // 最后自动保存时间戳
 }
 
 function formatTime(ms: number): string {
@@ -28,11 +29,13 @@ function formatTime(ms: number): string {
 }
 
 export function ResearchPanel({
-    isResearching, agentState, iteration, researchMode, minIterations, maxIterations, startTime, endTime
+    isResearching, agentState, iteration, researchMode, minIterations, maxIterations, startTime, endTime, lastSaveTime
 }: ResearchPanelProps) {
     const { t } = useLanguage();
     const [liveElapsed, setLiveElapsed] = useState(0);
+    const [saveTimeAgo, setSaveTimeAgo] = useState<string>("");
 
+    // 更新研究进行时间
     useEffect(() => {
         if (!isResearching || !startTime) {
             setLiveElapsed(0);
@@ -41,6 +44,28 @@ export function ResearchPanel({
         const interval = setInterval(() => setLiveElapsed(Date.now() - startTime), 1000);
         return () => clearInterval(interval);
     }, [isResearching, startTime]);
+
+    // 更新自动保存时间提示
+    useEffect(() => {
+        if (!lastSaveTime || !isResearching) {
+            setSaveTimeAgo("");
+            return;
+        }
+
+        const updateSaveTime = () => {
+            const secondsAgo = Math.floor((Date.now() - lastSaveTime) / 1000);
+            if (secondsAgo < 60) {
+                setSaveTimeAgo(`${secondsAgo}秒前`);
+            } else {
+                const minutesAgo = Math.floor(secondsAgo / 60);
+                setSaveTimeAgo(`${minutesAgo}分钟前`);
+            }
+        };
+
+        updateSaveTime();
+        const interval = setInterval(updateSaveTime, 1000);
+        return () => clearInterval(interval);
+    }, [lastSaveTime, isResearching]);
 
     const getTimeDisplay = () => {
         if (isResearching && startTime) return formatTime(liveElapsed);
@@ -83,6 +108,17 @@ export function ResearchPanel({
                         {getTimeDisplay()}
                     </span>
                 </div>
+                {/* 自动保存状态指示器 */}
+                {isResearching && saveTimeAgo && (
+                    <div className="flex justify-between text-xs pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <span style={{ color: 'var(--text-color-secondary)' }}>
+                            💾 自动保存
+                        </span>
+                        <span className="font-mono" style={{ color: 'var(--accent-color)' }}>
+                            {saveTimeAgo}
+                        </span>
+                    </div>
+                )}
             </div>
         </Card>
     );

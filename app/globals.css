@@ -113,7 +113,7 @@ body.light-mode {
 }
 
 .card:hover {
-  transform: translateY(-5px) scale(1.02);
+  /* 移除跳动效果，只保留阴影变化 */
   box-shadow: 0 8px 24px var(--shadow-color);
   z-index: 10;
 }
@@ -400,4 +400,112 @@ textarea.input-glass {
   font-weight: 500;
   margin-bottom: 0.5rem;
   color: var(--text-color);
+}
+
+/* ===== Enhanced Report Canvas Mode ===== */
+.canvas-mode {
+  scroll-behavior: smooth;
+}
+
+/* Gradient text for headings */
+.bg-clip-text {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Smooth scrollbar for TOC */
+.canvas-mode nav::-webkit-scrollbar {
+  display: block;
+  width: 4px;
+}
+
+.canvas-mode nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.canvas-mode nav::-webkit-scrollbar-thumb {
+  background: var(--glass-border);
+  border-radius: 2px;
+}
+
+.canvas-mode nav::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+}
+
+/* Stagger animation for list items */
+@keyframes stagger-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.canvas-mode li {
+  animation: stagger-fade-in 0.3s ease-out;
+}
+
+/* Highlight animation for code blocks */
+.canvas-mode code {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.canvas-mode code:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+}
+
+/* Link hover effects */
+.canvas-mode a {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.canvas-mode a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: currentColor;
+  transition: width 0.3s ease;
+}
+
+.canvas-mode a:hover::after {
+  width: 100%;
+}
+
+/* Table hover effects */
+.canvas-mode table tr {
+  transition: all 0.2s ease;
+}
+
+.canvas-mode table tr:hover {
+  transform: scale(1.01);
+  box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+/* Print styles for exported HTML */
+@media print {
+  .canvas-mode {
+    background: white !important;
+  }
+
+  .canvas-mode .bg-gradient-to-r,
+  .canvas-mode .bg-gradient-to-br {
+    background: #333 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .canvas-mode a {
+    color: #007aff !important;
+    text-decoration: underline;
+  }
 }

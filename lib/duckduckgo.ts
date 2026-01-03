@@ -58,7 +58,7 @@ export async function searchDuckDuckGo(query: string, maxResults: number = 5): P
             }
         }
 
-        console.log(`[DuckDuckGo] Found ${results.length} results for query: "${query}"`);
+// console.log(`[DuckDuckGo] Found ${results.length} results for query: "${query}"`);
         return results;
     } catch (error) {
         console.error("DuckDuckGo search error:", error);

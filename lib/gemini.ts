@@ -42,7 +42,17 @@ export class GeminiClient {
             // NOTE: Google Search Grounding (tools) is currently incompatible with responseMimeType: "application/json"
             // If tools are present, we must disable strict JSON mode at the API level and rely on the prompt.
             const effectiveJsonMode = jsonMode && !tools;
-            const generationConfig = effectiveJsonMode ? { responseMimeType: "application/json" } : undefined;
+
+            const generationConfig: any = {};
+
+            // 设置JSON模式
+            if (effectiveJsonMode) {
+                generationConfig.responseMimeType = "application/json";
+            }
+
+            // 为报告生成和复杂JSON响应设置统一的大输出限制
+            // Manager在处理详细研究计划时需要大量token来输出完整JSON
+            generationConfig.maxOutputTokens = 16384;
 
             const result = await model.generateContent({
                 contents: [{ role: "user", parts: [{ text: prompt }] }],

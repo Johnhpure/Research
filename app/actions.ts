@@ -2,6 +2,8 @@
 
 import { ResearchAgent, GlobalContext, WorkerFinding, ProviderType } from "@/lib/agents";
 import { GeminiClient } from "@/lib/gemini";
+import { ConversationAgent } from "@/lib/conversation-agents";
+import type { ConversationMessage, JudgeEvaluation, ResearchPlan } from "@/types/conversation";
 
 export async function runManagerAction(
     apiKey: string,
@@ -89,4 +91,69 @@ export async function getOpenAIModels(apiKey: string, host?: string) {
         console.error("Failed to fetch OpenAI models", error);
         return [];
     }
+}
+
+export async function runBreadthAgentAction(
+    apiKey: string,
+    topic: string,
+    conversationHistory: ConversationMessage[],
+    model: string,
+    customPrompt?: string,
+    baseUrl?: string,
+    provider: ProviderType = "gemini"
+) {
+    const agent = new ConversationAgent(apiKey, baseUrl, provider);
+    return await agent.runBreadthAgent(topic, conversationHistory, model, customPrompt);
+}
+
+export async function runDepthAgentAction(
+    apiKey: string,
+    topic: string,
+    conversationHistory: ConversationMessage[],
+    model: string,
+    customPrompt?: string,
+    baseUrl?: string,
+    provider: ProviderType = "gemini"
+) {
+    const agent = new ConversationAgent(apiKey, baseUrl, provider);
+    return await agent.runDepthAgent(topic, conversationHistory, model, customPrompt);
+}
+
+export async function runJudgeAgentAction(
+    apiKey: string,
+    topic: string,
+    conversationHistory: ConversationMessage[],
+    round: number,
+    minRounds: number,
+    maxRounds: number,
+    qualityThreshold: number,
+    model: string,
+    customPrompt?: string,
+    baseUrl?: string,
+    provider: ProviderType = "gemini"
+): Promise<JudgeEvaluation> {
+    const agent = new ConversationAgent(apiKey, baseUrl, provider);
+    return await agent.runJudgeAgent(
+        topic,
+        conversationHistory,
+        round,
+        minRounds,
+        maxRounds,
+        qualityThreshold,
+        model,
+        customPrompt
+    );
+}
+
+export async function generateResearchPlanAction(
+    apiKey: string,
+    topic: string,
+    conversationHistory: ConversationMessage[],
+    model: string,
+    customPrompt?: string,
+    baseUrl?: string,
+    provider: ProviderType = "gemini"
+): Promise<ResearchPlan> {
+    const agent = new ConversationAgent(apiKey, baseUrl, provider);
+    return await agent.generateResearchPlan(topic, conversationHistory, model, customPrompt);
 }

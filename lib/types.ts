@@ -8,6 +8,7 @@ export interface GlobalContext {
     knowledge_bank: KnowledgeItem[];
     conflicts: ConflictItem[];
     research_mode?: "standard" | "deep";
+    conversation_plan?: string; // 对话生成的研究方案（Markdown格式）
 }
 
 export interface KnowledgeItem {

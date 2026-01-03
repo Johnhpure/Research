@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { SettingsModal } from "@/components/SettingsModal";
+import { GlobalSettingsModal } from "@/components/GlobalSettingsModal";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
 import { ResearchHeader } from "@/components/ResearchHeader";
 import { QueryInput } from "@/components/QueryInput";
@@ -9,7 +9,8 @@ import { ClarificationDialog } from "@/components/ClarificationDialog";
 import { ResearchPanel } from "@/components/ResearchPanel";
 import { LogsPanel } from "@/components/LogsPanel";
 import { FinalReport } from "@/components/FinalReport";
-import { useResearchSettings } from "@/hooks/useResearchSettings";
+import { useResearchSettingsAdapter } from "@/hooks/useSettingsAdapter";
+import { useGlobalSettings } from "@/hooks/useGlobalSettings";
 import { useResearch } from "@/hooks/useResearch";
 import { useClarification } from "@/hooks/useClarification";
 import { HistoryItem } from "@/types/research";
@@ -17,7 +18,8 @@ import { useLanguage } from "@/components/ui/LanguageContext";
 
 export default function Home() {
   const { t } = useLanguage();
-  const settings = useResearchSettings();
+  const globalSettings = useGlobalSettings();
+  const settings = useResearchSettingsAdapter();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -83,12 +85,8 @@ export default function Home() {
   };
 
   const handleStart = () => {
-    let activeKey: string;
-    if (settings.activeProvider === "openai") {
-      activeKey = settings.openaiApiKey;
-    } else {
-      activeKey = settings.getActiveApiKey();
-    }
+    // 使用全局配置获取 API Key
+    const activeKey = globalSettings.getActiveApiKey();
 
     if (!activeKey || !query) { alert(t('alertApiKeyQuery')); setIsSettingsOpen(true); return; }
     if (research.isResearching) { research.stopResearch(); return; }
@@ -101,7 +99,7 @@ export default function Home() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} {...settings} availableModels={settings.availableModels} isLoadingModels={settings.isLoadingModels} />
+      <GlobalSettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
       <HistoryDrawer isOpen={isHistoryOpen} onClose={() => setIsHistoryOpen(false)} history={history} onSelect={loadSession} onClear={() => { setHistory([]); localStorage.removeItem("kresearch_history"); }} />
       <main className="space-y-8">
         <ResearchHeader onOpenHistory={() => setIsHistoryOpen(true)} onOpenSettings={() => setIsSettingsOpen(true)} />
